@@ -282,6 +282,10 @@ box-shadow:0 30px 80px rgba(0,0,0,.5),inset 0 0 80px rgba(120,70,20,.38);transfo
 .final-card p{font:italic 500 clamp(1.2rem,3vw,1.5rem)/1.6 var(--script);margin:14px 0 6px}
 .final-card small{display:block;margin:6px 0 22px;font:500 .95rem var(--sans);color:var(--rose)}
 footer{position:relative;z-index:2;text-align:center;padding:40px 20px 90px;font:italic 1rem var(--script);color:rgba(251,233,234,.6);background:#5a2842}
+.lb{position:fixed;inset:0;z-index:500;display:none;place-items:center;background:rgba(43,18,32,.88);padding:20px;cursor:zoom-out}
+.lb.on{display:grid}
+.lb img{max-width:min(94vw,1000px);max-height:88vh;border-radius:10px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.mem-frame img{cursor:zoom-in}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;transition-delay:0s!important}.reveal{opacity:1;transform:none}}
 </style>
 </head>
@@ -307,7 +311,7 @@ footer{position:relative;z-index:2;text-align:center;padding:40px 20px 90px;font
 <button class="music" id="music" aria-label="Pause or resume music" aria-pressed="false"><span class="bars"><i></i><i></i><i></i></span></button>
 <div class="rail" id="rail" aria-hidden="true"><span id="railTxt">0%</span><i><b></b></i></div>
 <div class="toast" id="toast" role="status"></div>
-
+<div class="lb" id="lb"><img alt=""></div>
 <main>
 <section id="home" class="hero">
   <div id="heroDeco" aria-hidden="true"></div>
@@ -592,7 +596,7 @@ const setMusicUI=on=>{musicBtn.classList.toggle('playing',on);musicBtn.setAttrib
 const isPlaying=()=>ytP&&ytP.getPlayerState&&ytP.getPlayerState()===1;
 function startMusic(){
   wantPlay=true;
-  if(ytReady){try{ytP.setVolume(100);ytP.unMute();if(!musicStarted){musicStarted=true;ytP.loadVideoById({videoId:YT_ID,startSeconds:START})}else ytP.playVideo()}catch(e){}}
+  if(ytReady){try{ytP.setVolume(0);ytP.unMute();fadeIn();if(!musicStarted){musicStarted=true;ytP.loadVideoById({videoId:YT_ID,startSeconds:START})}else ytP.playVideo()}catch(e){}}
   clearTimeout(blockT);
   blockT=setTimeout(()=>{if(!isPlaying()){setMusicUI(false);musicBtn.classList.add('attn');toast('Tap the music button ♪ to start the song')}},2400);
 }
@@ -794,6 +798,13 @@ ${candles}</g>`;
   const upd=()=>{tk=false;const p=clamp(scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight),0,1);rail.style.setProperty('--p',p);txt.textContent=Math.round(p*100)+'%'};
   addEventListener('scroll',()=>{if(!tk){tk=true;requestAnimationFrame(upd)}},{passive:true});upd();
 })();
+(function(){const lb=$('#lb'),im=$('img',lb);
+$('#memList').addEventListener('click',e=>{const t=e.target.closest('.mem-frame img');if(!t)return;im.src=t.src;im.alt=t.alt;lb.classList.add('on')});
+lb.addEventListener('click',()=>lb.classList.remove('on'));
+addEventListener('keydown',e=>{if(e.key==='Escape')lb.classList.remove('on')});})();
+function fadeIn(){let v=0;const t=setInterval(()=>{v+=5;try{ytP.setVolume(Math.min(v,100))}catch(e){}if(v>=100)clearInterval(t)},100)}
+$('#nameLine').style.cursor='pointer';
+$('#nameLine').addEventListener('click',e=>fx.burst(e.clientX,e.clientY,{n:60,up:true,min:200,max:620,lift:120,shapes:['heart','petal','star']}));
 </script>
 </body>
 </html>
