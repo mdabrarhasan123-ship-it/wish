@@ -969,5 +969,84 @@ function fadeIn(){let v=0;const t=setInterval(()=>{v+=5;try{ytP.setVolume(Math.m
 $('#nameLine').style.cursor='pointer';
 $('#nameLine').addEventListener('click',e=>fx.burst(e.clientX,e.clientY,{n:60,up:true,min:200,max:620,lift:120,shapes:['heart','petal','star']}));
 </script>
+/* Level 2: rickshaw journey + fanush. index.html er </body> er thik age load hobe. */
+(function(){
+document.head.insertAdjacentHTML('beforeend',`<style>
+.rail,.spark,.mem-flower,.moon,.str,#gallery .stk{display:none!important}
+.deco{width:calc(var(--w)*var(--k)*.6)}
+
+/* rasta */
+.road{position:fixed;left:0;right:0;bottom:0;height:88px;z-index:70;overflow:hidden;pointer-events:none;transform:translateY(100%);transition:transform .6s var(--ease),background .6s;border-top:4px solid #e0a93a}
+.road.on{transform:none}
+.road .city{position:absolute;left:0;bottom:22px;width:200%;height:42px;opacity:.3;background:#4a2631;clip-path:polygon(0 100%,0 60%,5% 60%,5% 20%,9% 20%,9% 70%,16% 70%,16% 40%,19% 10%,22% 40%,22% 65%,30% 65%,30% 30%,36% 30%,36% 75%,45% 75%,45% 15%,49% 15%,49% 55%,58% 55%,58% 35%,63% 35%,63% 70%,72% 70%,72% 25%,77% 5%,82% 25%,82% 60%,90% 60%,90% 40%,100% 40%,100% 100%)}
+.road .sun{position:absolute;right:18%;width:26px;height:26px;border-radius:50%}
+.road .way{position:absolute;left:0;right:0;bottom:0;height:22px;background:#4a2631}
+.road .way::after{content:'';position:absolute;left:0;right:0;top:10px;height:2px;background:repeating-linear-gradient(90deg,#ecd29a 0 14px,transparent 14px 28px)}
+.road b{position:absolute;bottom:6px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#fbf3e8;z-index:1}
+.road b.done{background:#e8506e;box-shadow:0 0 0 3px #ecd29a}
+.road svg{position:absolute;bottom:14px;width:88px;height:62px;z-index:2}
+.wheel{transform-box:fill-box;transform-origin:center}
+body.riding .music{bottom:100px}
+
+/* rickshaw-art frame */
+.mem-frame,.hero-art{border:6px solid #c9283f;outline:4px solid #e0a93a;box-shadow:0 0 0 8px #16776f,0 22px 50px rgba(122,51,71,.25)}
+.hero-art{width:min(230px,56vw);margin:0 auto 34px;border-radius:120px 120px 14px 14px;overflow:hidden;transform:rotate(-2deg)}
+.hero-art img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
+.mem-date:empty{display:none}
+
+/* fanush */
+.bal.pop{animation:fly 2.8s ease-in forwards}
+@keyframes fly{15%{filter:drop-shadow(0 0 18px #ffd36b)}to{transform:translateY(-460px) scale(.35);opacity:0}}
+.bal-box.done{transition-delay:2s}
+.bal{filter:drop-shadow(0 0 10px rgba(255,190,90,.6))}
+.final-stage .cat-wrap{margin:0}.cradle{margin-top:0}
+</style>`);
+
+// hero chobi
+const hero=C.memories[4]||C.memories[0];
+document.querySelector('.hero-inner').insertAdjacentHTML('afterbegin',
+ `<div class="hero-art fade" style="--fd:.1s"><img src="${esc(hero.src)}" alt="আমরা" onerror="this.parentNode.remove()"></div>`);
+
+// heading
+const head=document.querySelector('#memories .head');
+head.querySelector('h2').innerHTML='আমাদের <em>শহর ঘোরা</em>';
+head.querySelector('.lede').textContent='রিকশায় চড়ো। প্রতিটা স্টপে একটা করে গল্প।';
+$$('.mem').forEach((m,i)=>m.querySelector('.mem-text h3').insertAdjacentHTML('beforebegin',
+ `<span class="mem-date">স্টপ ${(i+1).toLocaleString('bn-BD')}</span>`));
+
+// road + rickshaw
+const wheel=x=>`<g class="wheel"><circle cx="${x}" cy="48" r="12" fill="none" stroke="#2b1220" stroke-width="3"/><path d="M${x-12} 48h24M${x} 36v24" stroke="#2b1220" stroke-width="1.5"/></g>`;
+const road=document.createElement('div');road.className='road';road.setAttribute('aria-hidden','true');
+road.innerHTML=`<div class="sun"></div><div class="city"></div><div class="way"></div>
+<svg viewBox="0 0 88 62"><path d="M6 36Q2 4 34 8L30 36Z" fill="#c9283f"/><path d="M9 30Q9 12 29 12" fill="none" stroke="#e0a93a" stroke-width="4"/><path d="M13 33Q14 19 29 18" fill="none" stroke="#16776f" stroke-width="4"/><rect x="8" y="34" width="34" height="10" rx="3" fill="#16776f"/><path d="M40 42L56 48L70 30L74 48M56 48L52 28M68 26h8" fill="none" stroke="#2b1220" stroke-width="3" stroke-linecap="round"/><circle cx="54" cy="14" r="6" fill="#7a3347"/><path d="M52 20L50 32L60 42M52 22L68 27" fill="none" stroke="#7a3347" stroke-width="4" stroke-linecap="round"/>${wheel(20)}${wheel(74)}</svg>`;
+document.body.appendChild(road);
+const stops=[$('#cake'),...$$('.mem')],dots=stops.map(()=>road.appendChild(document.createElement('b')));
+const ride=road.querySelector('svg'),sun=road.querySelector('.sun'),city=road.querySelector('.city'),wheels=$$('.wheel',road);
+const mix=(a,b,p)=>`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*p))})`;
+const at=el=>el.getBoundingClientRect().top+scrollY+el.offsetHeight/2-innerHeight/2;
+function update(){
+  const a=at(stops[0])-innerHeight*.4,z=at(stops[stops.length-1])+innerHeight*.3;
+  const p=clamp((scrollY-a)/(z-a),0,1),on=scrollY>a&&scrollY<z+innerHeight*.2;
+  road.classList.toggle('on',on);document.body.classList.toggle('riding',on);
+  const W=innerWidth-100;
+  ride.style.left=6+p*W+'px';
+  dots.forEach((d,i)=>{const q=clamp((at(stops[i])-a)/(z-a),0,1);d.style.left=50+q*W+'px';d.classList.toggle('done',p>=q-.01)});
+  wheels.forEach(w=>w.style.transform=`rotate(${scrollY}deg)`);
+  city.style.transform=`translateX(${-p*45}%)`;
+  road.style.background=mix([253,222,190],[61,26,48],p);
+  sun.style.top=8+p*(p<.5?60:8)+'px';
+  sun.style.background=p<.65?'#f4a340':'#fff3d6';
+}
+addEventListener('scroll',update,{passive:true});addEventListener('resize',update);update();
+
+// balloon -> fanush (click logic ager motoi)
+const bals=$$('.bal');
+if(bals.length){
+  bals[0].closest('svg').insertAdjacentHTML('afterbegin','<defs><linearGradient id="fan" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8506e"/><stop offset=".55" stop-color="#f4a340"/><stop offset="1" stop-color="#fff0b0"/></linearGradient></defs>');
+  bals.forEach(b=>{b.innerHTML='<path class="body" d="M-32-28Q-30-52 0-52T32-28L22 40H-22Z" fill="url(#fan)"/><path d="M-22 40h44" stroke="#c9a063" stroke-width="5"/><ellipse cy="36" rx="7" ry="11" fill="#fff6d0"/>';b.setAttribute('aria-label','ফানুশ ওড়াও')});
+  const hint=$('#sHint'),say=()=>{if(hint.textContent.includes('pop the balloons'))hint.textContent=hint.textContent.replace('pop the balloons','ফানুশ ছুঁয়ে উড়িয়ে দাও')};
+  new MutationObserver(say).observe(hint,{childList:true});say();
+}
+})();
 </body>
 </html>
