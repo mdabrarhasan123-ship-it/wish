@@ -499,7 +499,62 @@ letter: {
   }
 };
 /* ===================================================================== */
+/* ===== UPGRADE BLOCK ===== */
+(function(C){
+  const n=s=>s.normalize('NFC');
+  const fix=s=>[['জাতীও','জাতীয়'],['ভ্রমন','ভ্রমণ'],['তারাতারি','তাড়াতাড়ি'],['বেড়িয়ে পরেছিলাম','বেরিয়ে পড়েছিলাম'],['এইত ','এই তো '],
+    ['একজন মানুষ ছিল','একজন মানুষ আছে'],['অস্তিত্ব ছিল','অস্তিত্ব'],['স্থান দিয়েছিল','স্থান দিয়েছে']]
+    .reduce((t,[a,b])=>t.split(n(a)).join(n(b)),n(s));
 
+  // memories: banan + "undefined" fix (date dite chaile CONFIG e date: "..." likho)
+  C.memories.forEach(m=>{m.title=fix(m.title);m.text=fix(m.text);m.date=m.date||''});
+  // wishes: "Placeholder wish ..." muche fela
+  C.surprise.wishes=C.surprise.wishes.map(w=>w.replace(/^Placeholder wish \w+:\s*/,''));
+  // letter: banan, ashen-kal, 4 ta paragraph
+  const cuts=['তোমার আগামীর','সময়ের বিবর্তনে','আর কখনো'].map(n).join('|');
+  C.letter.paragraphs=C.letter.paragraphs.flatMap(p=>fix(p).split(new RegExp('(?='+cuts+')')).map(s=>s.trim()));
+
+  document.head.insertAdjacentHTML('beforeend',`<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Bangla:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{--serif:'Playfair Display','Tiro Bangla',Georgia,serif;--script:'Cormorant Garamond','Tiro Bangla',Georgia,serif}
+.head .eyebrow,.mem-date:empty{display:none}
+.e-card,.e-adr,.sheet .sub,.salute,.body p,.close{font-family:'IM Fell English','Tiro Bangla',serif}
+.body p{text-align:left;hyphens:manual}
+.body p:first-child::first-letter{font:inherit;float:none;padding:0;color:inherit;text-shadow:none}
+.voice{display:flex;margin:28px auto 0;background:#fbf3e8}
+.voice:hover{background:#fff}
+</style>`);
+
+  // gallery: tap korle chobi boro hobe
+  const m=document.getElementById('marquee'),lb=document.getElementById('lb');
+  let sx=0,pick=null;
+  m.addEventListener('pointerdown',e=>{sx=e.clientX;pick=e.target.closest('.frame')});
+  m.addEventListener('pointerup',e=>{
+    if(!pick||Math.abs(e.clientX-sx)>6)return;
+    const src=pick.querySelector('img').src;
+    setTimeout(()=>{lb.querySelector('img').src=src;lb.classList.add('on')},50);
+  });
+  document.querySelector('.hint-line').textContent='tap to open · drag to explore';
+
+  // voice note: index.html er pashe voice.mp3 thakle button dekhabe
+  const btn=document.createElement('button'),au=new Audio();
+  btn.className='btn ghost voice';btn.hidden=true;
+  const label=on=>btn.textContent=on?'❚❚ থামাও':'▶ আমার গলায় শোনো';
+  label(false);
+  document.getElementById('sheet').after(btn);
+  let resume=false;
+  const back=()=>{label(false);if(resume){resume=false;startMusic()}};
+  au.onloadedmetadata=()=>btn.hidden=false;
+  au.onpause=back;
+  au.preload='metadata';au.src='voice.mp3';
+  btn.onclick=()=>{
+    if(!au.paused){au.pause();return}
+    if(isPlaying()){resume=true;clearTimeout(blockT);ytP.pauseVideo()}
+    au.play().then(()=>label(true)).catch(back);
+  };
+})(CONFIG);
+/* ===== UPGRADE BLOCK END ===== */
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
