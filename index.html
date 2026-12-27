@@ -1824,7 +1824,7 @@ ${candles}</g>`;
   cradle.innerHTML=`<svg class="moon" viewBox="0 0 400 130" aria-hidden="true"><defs><linearGradient id="wmn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6d6"/><stop offset="1" stop-color="#e5b96c"/></linearGradient></defs><path d="M14 22A186 104 0 0 0 386 22A186 50 0 0 1 14 22Z" fill="url(#wmn)"/><path d="M386 22A186 50 0 0 1 14 22" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3"/><circle cx="140" cy="100" r="7" fill="#d9a85a" opacity=".35"/><circle cx="240" cy="108" r="5" fill="#d9a85a" opacity=".35"/><circle cx="300" cy="92" r="4" fill="#d9a85a" opacity=".35"/></svg>`;
   catWrap.before(box,cradle);cradle.prepend(catWrap);
   const note=document.createElement('div');note.className='wish-note';note.setAttribute('aria-live','polite');hint.after(note);
-  let popped=0;const setHint=()=>hint.textContent='pop the balloons · '+popped+' / '+n;setHint();
+  let popped=0;const setHint=()=>hint.textContent='বেলুনগুলো ফুটাও · '+popped+' / '+n;setHint();
   function pop(el){
     if(el.classList.contains('pop'))return;
     const i=+el.dataset.i,r=el.getBoundingClientRect(),c=COL[i%6];
