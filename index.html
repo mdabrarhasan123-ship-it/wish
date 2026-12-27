@@ -873,21 +873,206 @@ ${candles}</g>`;
   fallbacks(root);
 })();
 
-/* ---------- 06 royal letter ---------- */
-(function(){
-  const L=C.letter,env=$('#env'),seal=$('#seal'),sheet=$('#sheet'),cap=$('#envCap');
-  $('#eAdr').textContent=L.addressedTo;
-  sheet.innerHTML=`<span class="corner tl">❦</span><span class="corner tr">❦</span><span class="corner bl">❦</span><span class="corner br">❦</span><p class="crest">✠ ✠ ✠</p><h3>${esc(L.heading)}</h3><p class="sub">${esc(L.subheading)}</p><div class="rule"></div><p class="salute">${esc(L.salutation)}</p><div class="body">${L.paragraphs.map((p,i)=>`<p style="--i:${i}">${esc(p)}</p>`).join('')}</div><div class="close"><span>${esc(L.closing)}</span><strong>${esc(L.signature)}</strong><div class="wax mini"><span class="emb">${EMB}</span></div></div>`;
-  let opened=false;
-  seal.addEventListener('click',()=>{
-    if(opened)return;opened=true;cap.style.opacity=0;env.classList.add('shake');
-    setTimeout(()=>{env.classList.add('broken');fx.burst(...(r=>[r.left+r.width/2,r.top+r.height/2])(seal.getBoundingClientRect()),{n:26,min:60,max:240,colors:['#a3202f','#dc5565','#f3c88a'],shapes:['circle','rect'],size:.7})},380);
-    setTimeout(()=>env.classList.add('opened'),950);
-    setTimeout(()=>env.classList.add('gone'),2700);
-    setTimeout(()=>{$('#envStage').style.display='none';sheet.classList.add('on');requestAnimationFrame(()=>requestAnimationFrame(()=>{sheet.classList.add('unfolded');sheet.scrollIntoView({behavior:REDUCED?'auto':'smooth',block:'start'})}))},3300);
-  });
-})();
+/* ---------- 06 royal letter + TYPEWRITER EFFECT ---------- */
+(function () {
+  const L = C.letter;
+  const env = $('#env');
+  const seal = $('#seal');
+  const sheet = $('#sheet');
+  const cap = $('#envCap');
 
+  // Letter address
+  $('#eAdr').textContent = L.addressedTo;
+
+  // Build the complete letter
+  sheet.innerHTML = `
+    <span class="corner tl">❦</span>
+    <span class="corner tr">❦</span>
+    <span class="corner bl">❦</span>
+    <span class="corner br">❦</span>
+
+    <p class="crest">✠ ✠ ✠</p>
+
+    <h3>${esc(L.heading)}</h3>
+
+    <p class="sub">${esc(L.subheading)}</p>
+
+    <div class="rule"></div>
+
+    <p class="salute">${esc(L.salutation)}</p>
+
+    <div class="body">
+      ${L.paragraphs.map((p, i) =>
+        `<p style="--i:${i}">${esc(p)}</p>`
+      ).join('')}
+    </div>
+
+    <div class="close">
+      <span>${esc(L.closing)}</span>
+      <strong>${esc(L.signature)}</strong>
+
+      <div class="wax mini">
+        <span class="emb">${EMB}</span>
+      </div>
+    </div>
+  `;
+
+  // Bengali-friendly character segmentation
+  function getCharacters(text) {
+    if (typeof Intl.Segmenter === 'function') {
+      const segmenter = new Intl.Segmenter('bn', {
+        granularity: 'grapheme'
+      });
+
+      return [...segmenter.segment(text)]
+        .map(item => item.segment);
+    }
+
+    return [...text];
+  }
+
+  // Typewriter animation
+  function typeLetter() {
+    const elements = sheet.querySelectorAll(
+      'h3, .sub, .salute, .body p, .close span, .close strong'
+    );
+
+    const textNodes = [];
+
+    elements.forEach(element => {
+      const walker = document.createTreeWalker(
+        element,
+        NodeFilter.SHOW_TEXT
+      );
+
+      while (walker.nextNode()) {
+        const node = walker.currentNode;
+        const originalText = node.textContent;
+
+        if (!originalText.trim()) continue;
+
+        textNodes.push({
+          node: node,
+          characters: getCharacters(originalText)
+        });
+      }
+    });
+
+    // Save all text and clear it
+    textNodes.forEach(item => {
+      item.node.textContent = '';
+    });
+
+    // Respect reduced-motion settings
+    if (REDUCED) {
+      textNodes.forEach(item => {
+        item.node.textContent = item.characters.join('');
+      });
+      return;
+    }
+
+    let nodeIndex = 0;
+    let charIndex = 0;
+
+    const typingSpeed = 17;
+    const paragraphPause = 180;
+
+    function writeNext() {
+      if (nodeIndex >= textNodes.length) return;
+
+      const current = textNodes[nodeIndex];
+      const character = current.characters[charIndex];
+
+      current.node.appendData(character);
+
+      charIndex++;
+
+      if (charIndex >= current.characters.length) {
+        nodeIndex++;
+        charIndex = 0;
+
+        setTimeout(writeNext, paragraphPause);
+        return;
+      }
+
+      // Natural pauses after punctuation
+      let delay = typingSpeed;
+
+      if (['।', '.', ',', '!', '?', '—'].includes(character)) {
+        delay += 130;
+      }
+
+      setTimeout(writeNext, delay);
+    }
+
+    writeNext();
+  }
+
+  let opened = false;
+
+  // Open the envelope
+  seal.addEventListener('click', () => {
+    if (opened) return;
+
+    opened = true;
+
+    cap.style.opacity = 0;
+    env.classList.add('shake');
+
+    // Envelope seal breaks
+    setTimeout(() => {
+      env.classList.add('broken');
+
+      const rect = seal.getBoundingClientRect();
+
+      fx.burst(
+        rect.left + rect.width / 2,
+        rect.top + rect.height / 2,
+        {
+          n: 26,
+          min: 60,
+          max: 240,
+          colors: ['#a3202f', '#dc5565', '#f3c88a'],
+          shapes: ['circle', 'rect'],
+          size: 0.7
+        }
+      );
+    }, 380);
+
+    // Envelope opens
+    setTimeout(() => {
+      env.classList.add('opened');
+    }, 950);
+
+    // Envelope disappears
+    setTimeout(() => {
+      env.classList.add('gone');
+    }, 2700);
+
+    // Reveal the letter
+    setTimeout(() => {
+      $('#envStage').style.display = 'none';
+
+      sheet.classList.add('on');
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          sheet.classList.add('unfolded');
+
+          sheet.scrollIntoView({
+            behavior: REDUCED ? 'auto' : 'smooth',
+            block: 'start'
+          });
+
+          // Start typing after the letter unfolds
+          setTimeout(typeLetter, 500);
+        });
+      });
+
+    }, 3300);
+  });
+
+})();
 /* ---------- 07 final surprise ---------- */
 (function(){
   const S=C.surprise,wrap=$('#catWrap'),svg=$('#sSvg');
