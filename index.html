@@ -856,22 +856,131 @@ footer {
 ========================================= */
 
 @media (max-width: 600px) {
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
   .night {
     border-radius: 32px 32px 0 0;
   }
 
+  .nav {
+    left: 10px;
+    right: 10px;
+    padding: 8px 12px;
+  }
+
+  .brand {
+    font-size: .95rem;
+  }
+
+  .hero {
+    min-height: 100svh;
+    padding: 104px 16px 96px;
+  }
+
+  .hero-title {
+    font-size: clamp(2.25rem, 13vw, 3.2rem);
+  }
+
+  .hero-sub {
+    max-width: 290px;
+    font-size: .95rem;
+  }
+
+  .hero-cta {
+    width: 100%;
+    gap: 10px;
+  }
+
+  .hero-cta .btn {
+    width: min(280px, 100%);
+    justify-content: center;
+    padding: 13px 18px;
+  }
+
+  .scroll-hint {
+    bottom: 18px;
+  }
+
+  .sec {
+    padding: 64px 0;
+  }
+
+  .head {
+    margin-bottom: 34px;
+    padding-inline: 16px;
+  }
+
+  .head h2 {
+    font-size: clamp(1.8rem, 9vw, 2.5rem);
+  }
+
+  .lede {
+    font-size: .95rem;
+  }
+
+  .cake-wrap {
+    padding-inline: 4px;
+  }
+
+  .cake-msg {
+    min-height: 74px;
+  }
+
+  .bday {
+    top: 0;
+  }
+
+  .marquee {
+    padding-block: 24px 44px;
+  }
+
+  .frame img {
+    height: clamp(170px, 32vh, 260px);
+  }
+
+  .mem {
+    gap: 28px;
+    padding-inline: 16px;
+  }
+
+  .mem-frame {
+    padding: 8px;
+  }
+
+  .mem-text p {
+    font-size: .98rem;
+    line-height: 31px;
+  }
+
   .env-stage {
-    padding: 100px 14px 45px;
+    padding: 82px 12px 38px;
   }
 
   .sheet {
     width: calc(100% - 22px);
-    padding: 48px 28px;
+    padding: 44px 22px;
   }
 
   .sheet::before {
     inset: 10px;
     outline-offset: 3px;
+  }
+
+  .sheet h3 {
+    font-size: 1.32rem;
+  }
+
+  .sheet .sub {
+    font-size: .95rem;
+  }
+
+  .sheet .body p {
+    font-size: 1rem;
+    line-height: 1.78;
   }
 
   .corner {
@@ -890,6 +999,36 @@ footer {
 
   .close {
     margin-top: 28px;
+  }
+
+  .final-stage {
+    padding-inline: 12px;
+  }
+
+  .final-stage .cat-wrap {
+    width: min(170px, 48vw);
+  }
+
+  .bal-box {
+    width: calc(100vw - 8px);
+  }
+
+  .cradle {
+    margin-top: -40px;
+  }
+
+  .moon {
+    width: 94vw;
+  }
+
+  .wish-note {
+    min-height: 104px;
+    padding-inline: 14px;
+  }
+
+  .final-card {
+    margin-inline: 4px;
+    padding: 34px 18px;
   }
 }
 
