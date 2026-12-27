@@ -563,7 +563,7 @@ background:radial-gradient(700px 500px at 50% 45%,#fff4ea 0,transparent 70%),rad
   opacity: 1;
 }
 
-/* Inner gold frame */
+.sheet.rolled{display:block;min-height:72px;max-height:72px;padding:16px 28px;overflow:hidden;border-radius:50%/48%;opacity:1;transform:none;box-shadow:0 18px 34px rgba(0,0,0,.35),inset 0 0 24px rgba(120,70,20,.24);transition:max-height 2.1s cubic-bezier(.2,.78,.2,1),padding 1.8s ease,border-radius 1.6s ease,box-shadow 1.2s ease}.sheet.unfolded{max-height:3200px;padding:clamp(45px,7vw,82px) clamp(26px,7vw,84px);border-radius:5px 14px 7px 12px}.pull-tab{display:none;align-items:center;gap:8px;border:1px solid rgba(154,107,52,.5);border-radius:999px;padding:7px 15px;background:linear-gradient(180deg,#fff3d1,#d6b472);color:#6a3a27;box-shadow:0 5px 12px rgba(79,42,20,.25);font:600 .8rem 'Hind Siliguri',system-ui,sans-serif;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}.pull-tab:before{content:'⌄';font-size:1.1rem}.sheet>.pull-tab{position:absolute;z-index:5;top:8px;left:50%;transform:translateX(-50%)}.sheet.rolled>.pull-tab{display:inline-flex}.sheet.unfolded>.pull-tab{display:none}/* Inner gold frame */
 
 .sheet::before {
   content: "";
@@ -1665,7 +1665,7 @@ ${candles}</g>`;
     </div>
   `;
 
-  // Bengali-friendly character segmentation
+  const pullTab=document.createElement('button');pullTab.className='pull-tab';pullTab.type='button';pullTab.textContent='নিচে টেনে চিঠি খোলো';pullTab.setAttribute('aria-label','Drag down or tap to open the letter');sheet.prepend(pullTab);let pullOpened=false,draggingPull=false,pullStartY=0;function unrollLetter(){if(pullOpened||!sheet.classList.contains('rolled'))return;pullOpened=true;sheet.style.maxHeight='';sheet.classList.remove('rolled');sheet.classList.add('unfolded')}pullTab.addEventListener('pointerdown',e=>{if(pullOpened)return;draggingPull=true;pullStartY=e.clientY;pullTab.setPointerCapture(e.pointerId);sheet.style.transition='none'});pullTab.addEventListener('pointermove',e=>{if(!draggingPull)return;const distance=Math.max(0,e.clientY-pullStartY);sheet.style.maxHeight=Math.min(sheet.scrollHeight,72+distance*4)+'px'});function finishPull(e){if(!draggingPull)return;draggingPull=false;const distance=Math.max(0,e.clientY-pullStartY);sheet.style.transition='';if(distance>20)unrollLetter();else sheet.style.maxHeight=''}pullTab.addEventListener('pointerup',finishPull);pullTab.addEventListener('pointercancel',finishPull);pullTab.addEventListener('click',unrollLetter);pullTab.addEventListener('wheel',e=>{if(e.deltaY>0){e.preventDefault();unrollLetter()}},{passive:false});  // Bengali-friendly character segmentation
   function getCharacters(text) {
     if (typeof Intl.Segmenter === 'function') {
       const segmenter = new Intl.Segmenter('bn', {
@@ -1869,7 +1869,7 @@ $('#nameLine').addEventListener('click',e=>fx.burst(e.clientX,e.clientY,{n:60,up
 
 </script>
 
-<script src="/chat.js" defer></script><script src="/letter.js" defer></script></body>
+<script src="/chat.js" defer></script></body>
 </html>
 
 
